@@ -26,15 +26,16 @@ const About = () => {
                 Get In Touch
               </a>
 
-              <a
-                href="/RESUME.pdf"
-                download="Resume.pdf"
-                target="_blank"               
-                rel="noopener noreferrer" 
-                className="px-6 py-2 rounded-full border border-primary text-primary hover:bg-primary/10 transition-colors duration-300"
-              >
-                Download CV
-              </a>
+<a
+  href="/resume"
+  target="_blank"
+  rel="noopener noreferrer"
+  className="px-6 py-2 rounded-full border border-primary text-primary hover:bg-primary/10 transition-colors duration-300"
+>
+  View Resume
+</a>
+
+
             </div>
           </div>
 
