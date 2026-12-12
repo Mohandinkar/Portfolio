@@ -37,6 +37,17 @@
 .origin-heading h2 em { font-style: italic; }
 .origin-content .origin-closing { margin-top: 16px; }
 
+.keyword-highlight {
+  color: color-mix(in srgb, var(--ink) 35%, var(--muted));
+  text-decoration: underline dotted var(--accent) 2px;
+  text-underline-offset: 5px;
+  transition: color 180ms ease;
+}
+
+@media (hover: hover) {
+  .keyword-highlight:hover { color: var(--accent); }
+}
+
 .stats.origin-stats {
   grid-column: 1 / -1;
   display: grid;

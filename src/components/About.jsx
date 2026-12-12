@@ -70,16 +70,22 @@ export default function About() {
         </div>
 
         <div className="origin-biography">
-          <p><p>I'm Mohan, a Computer Engineering graduate from Pune, driven by
-            curiosity and a desire to build meaningful things. My journey in
-            software development is about exploring new ideas, embracing
-            challenges, and learning through experience.</p>
-             <p>From my internship at
-            TechLathe IT Solutions to being a Google Student Ambassador and GDG
+          <p>
+            I'm Mohan, a <span className="keyword-highlight">Computer Engineering</span> graduate from Pune, driven by
+            curiosity and a desire to build meaningful things. My journey in{" "}
+            <span className="keyword-highlight">software development</span> is about exploring new ideas, embracing
+            challenges, and learning through experience.
+          </p>
+          <p>
+            From my <span className="keyword-highlight">internship</span> at
+            TechLathe IT Solutions to being a <span className="keyword-highlight">Google Student Ambassador</span> and GDG
             On Campus member, every experience has shaped how I learn, build,
-            and collaborate.</p><p>I believe in staying curious, embracing setbacks,
+            and collaborate.
+          </p>
+          <p>
+            I believe in staying curious, embracing setbacks,
             and trusting the process. There's always something new to learn and
-            a better version of myself to work towards.</p>
+            a better version of myself to work towards.
           </p>
         </div>
 
