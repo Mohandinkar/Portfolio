@@ -1,4 +1,4 @@
-import InteractivePixelPortrait from './InteractivePixelPortrait'
+import InteractivePixelPortrait, { MobileHeroAvatar } from './InteractivePixelPortrait'
 import RotatingQuote from './RotatingQuote'
 import Typewriter from './Typewriter'
 import { narutoQuotes } from '../data/narutoQuotes'
@@ -23,6 +23,7 @@ export default function HeroSection() {
             <a className="button hero-primary" href="#projects">Explore my work ↗</a>
             <a className="button hero-secondary" href="/resume">Résumé ↓</a>
           </div>
+          <MobileHeroAvatar />
         </div>
 
         <InteractivePixelPortrait

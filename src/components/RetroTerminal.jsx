@@ -3,11 +3,11 @@ import {
   getTerminalCommand, quickCommands, secretDirectory, terminalResponses, welcomeMessage,
 } from '@/data/terminalCommands'
 import { readAchievements, saveAchievements, terminalAchievements } from '@/data/terminalAchievements'
+import { personalAvatar } from '@/data/portfolioAssets'
 import { AchievementNotification, AchievementPanel } from './TerminalAchievements'
 import { LeafEmblem, TerminalEffect } from './TerminalPixelArt'
 import './RetroTerminal.css'
 
-const avatar = '/illustrations/Pixel-Art%20Avatar%20with%20Orange%20Accents.png'
 const characterDelay = 12
 
 function TerminalResponse({ response, animate }) {
@@ -129,7 +129,7 @@ export default function RetroTerminal() {
 
         <div className="retro-player">
           <div className="retro-avatar">
-            <img src={avatar} alt="Pixel-art portrait of Mohan Dinkar" width="96" height="96" loading="lazy" decoding="async" />
+            <img src={personalAvatar} alt="Pixel-art portrait of Mohan Dinkar" width="96" height="96" loading="lazy" decoding="async" />
             {output.effect === 'aura' && <span key={output.id} className="retro-pixels" aria-hidden="true" />}
           </div>
           <div>

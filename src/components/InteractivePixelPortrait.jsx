@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react'
 import PortraitParallax from './PortraitParallax'
+import { personalAvatar } from '../data/portfolioAssets'
 import { themeTransitionStart } from '../lib/themeEvents'
 
-const assemblyDuration = 1350
-const textEntranceDuration = 675
+const desktopAssembly = { duration: 1350, delay: 675, transparent: false }
+const mobileAssembly = { duration: 560, delay: 160, transparent: true }
 
 function pixelOrder(columns, rows) {
   return Array.from({ length: columns * rows }, (_, index) => {
@@ -14,7 +15,7 @@ function pixelOrder(columns, rows) {
   }).sort((first, second) => first.order - second.order)
 }
 
-function playAssembly(frame, canvas) {
+function playAssembly(frame, canvas, { duration, delay, transparent }) {
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
   const { width, height } = frame.getBoundingClientRect()
   const paint = canvas.getContext('2d')
@@ -25,22 +26,37 @@ function playAssembly(frame, canvas) {
   }
 
   const activeTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light'
-  const image = frame.querySelector(`[data-theme-artwork="${activeTheme}"]`)
+  const image = frame.querySelector(transparent ? 'img' : `[data-theme-artwork="${activeTheme}"]`)
   const resolution = Math.min(window.devicePixelRatio || 1, 2)
   const block = Math.round(Math.max(6, Math.min(12, width / 43)) * resolution)
   canvas.width = Math.round(width * resolution)
   canvas.height = Math.round(height * resolution)
-  paint.fillStyle = getComputedStyle(frame).backgroundColor
-  paint.fillRect(0, 0, canvas.width, canvas.height)
+  if (transparent) {
+    paint.imageSmoothingEnabled = false
+  } else {
+    paint.fillStyle = getComputedStyle(frame).backgroundColor
+    paint.fillRect(0, 0, canvas.width, canvas.height)
+  }
   frame.dataset.assembly = 'assembling'
 
   const pixels = pixelOrder(Math.ceil(canvas.width / block), Math.ceil(canvas.height / block))
-  const earliestStart = performance.now() + textEntranceDuration
+  const earliestStart = performance.now() + delay
   let frameRequest
   let startTimer
   let cancelled = false
   let firstFrame
   let revealed = 0
+  let sourceScaleX
+  let sourceScaleY
+
+  function paintAvatarTile(left, top) {
+    const tileWidth = Math.min(block, canvas.width - left)
+    const tileHeight = Math.min(block, canvas.height - top)
+
+    paint.drawImage(image, left * sourceScaleX, top * sourceScaleY,
+      tileWidth * sourceScaleX, tileHeight * sourceScaleY,
+      left, top, tileWidth, tileHeight)
+  }
 
   function finish() {
     if (cancelled) return
@@ -57,13 +73,14 @@ function playAssembly(frame, canvas) {
 
   function draw(now) {
     firstFrame ??= now
-    const progress = Math.min((now - firstFrame) / assemblyDuration, 1)
+    const progress = Math.min((now - firstFrame) / duration, 1)
     const eased = progress * progress * (3 - 2 * progress)
     const target = Math.floor(eased * pixels.length)
 
     while (revealed < target) {
       const { x, y } = pixels[revealed++]
-      paint.clearRect(x * block, y * block, block, block)
+      if (transparent) paintAvatarTile(x * block, y * block)
+      else paint.clearRect(x * block, y * block, block, block)
     }
 
     if (progress === 1) {
@@ -84,6 +101,8 @@ function playAssembly(frame, canvas) {
 
   image.decode().then(() => {
     if (!cancelled) {
+      sourceScaleX = image.naturalWidth / canvas.width
+      sourceScaleY = image.naturalHeight / canvas.height
       startTimer = window.setTimeout(() => {
         frameRequest = requestAnimationFrame(draw)
       }, Math.max(0, earliestStart - performance.now()))
@@ -95,20 +114,46 @@ function playAssembly(frame, canvas) {
   return finish
 }
 
-export default function InteractivePixelPortrait({ images, width, height, label, layers }) {
+function usePortraitAssembly(options) {
   const frame = useRef(null)
   const canvas = useRef(null)
 
   useEffect(() => {
     if (frame.current.dataset.assembly === 'done') return
     const element = frame.current
-    const stop = playAssembly(element, canvas.current)
+    const stop = playAssembly(element, canvas.current, options)
     // Keep the pending state for React Strict Mode's initial effect replay.
     return () => {
       stop?.()
       element.dataset.assembly = 'pending'
     }
-  }, [])
+  }, [options])
+
+  return { frame, canvas }
+}
+
+export function MobileHeroAvatar() {
+  const { frame, canvas } = usePortraitAssembly(mobileAssembly)
+
+  return (
+    <div
+      className="hero-mobile-avatar"
+      ref={frame}
+      data-assembly="pending"
+      role="img"
+      aria-label="Pixel-art avatar of Mohan Dinkar"
+    >
+      <picture>
+        <source media="(width < 768px)" srcSet={personalAvatar} />
+        <img width="96" height="96" alt="" decoding="async" />
+      </picture>
+      <canvas className="portrait-assembly" ref={canvas} aria-hidden="true" />
+    </div>
+  )
+}
+
+export default function InteractivePixelPortrait({ images, width, height, label, layers }) {
+  const { frame, canvas } = usePortraitAssembly(desktopAssembly)
 
   return (
     <div
