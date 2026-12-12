@@ -1,5 +1,79 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./About.css";
+
+const statsDuration = 1800;
+const reducedMotion = "(prefers-reduced-motion: reduce)";
+const achievements = [
+  { start: 0, end: 500, suffix: "+", label: "DSA problems solved" },
+  { start: 2000, end: 2026, label: "Engineering graduate" },
+  { start: 0, end: 25, prefix: "’", digits: 2, label: "Google Student Ambassador" },
+];
+
+function formatAchievement(value, { prefix = "", suffix = "", digits = 1 }) {
+  return `${prefix}${String(value).padStart(digits, "0")}${suffix}`;
+}
+
+function AboutStats() {
+  const row = useRef(null);
+  const [progress, setProgress] = useState(() =>
+    window.IntersectionObserver && !window.matchMedia(reducedMotion).matches ? 0 : 1
+  );
+
+  useEffect(() => {
+    const motion = window.matchMedia(reducedMotion);
+    if (motion.matches || !window.IntersectionObserver) return;
+
+    let frame;
+    let startedAt;
+
+    function tick(now) {
+      startedAt ??= now;
+      const elapsed = Math.min((now - startedAt) / statsDuration, 1);
+      setProgress(1 - (1 - elapsed) ** 3);
+      if (elapsed < 1) frame = window.requestAnimationFrame(tick);
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      frame = window.requestAnimationFrame(tick);
+    });
+
+    function finishForReducedMotion(event) {
+      if (!event.matches) return;
+      observer.disconnect();
+      window.cancelAnimationFrame(frame);
+      setProgress(1);
+    }
+
+    observer.observe(row.current);
+    motion.addEventListener("change", finishForReducedMotion);
+    return () => {
+      observer.disconnect();
+      window.cancelAnimationFrame(frame);
+      motion.removeEventListener("change", finishForReducedMotion);
+    };
+  }, []);
+
+  return (
+    <div className="stats origin-stats" aria-label="Achievements" role="group" ref={row}>
+      {achievements.map((achievement) => {
+        const { start, end, label } = achievement;
+        const value = start + Math.floor((end - start) * progress);
+
+        return (
+          <div key={label}>
+            <strong className="origin-stat-value">
+              <span className="origin-stat-final">{formatAchievement(end, achievement)}</span>
+              <span aria-hidden="true">{formatAchievement(value, achievement)}</span>
+            </strong>
+            {label}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 export default function About() {
   const section = useRef(null);
@@ -92,21 +166,7 @@ export default function About() {
         <p className="origin-closing">My journey is far from finished.</p>
       </div>
 
-      <div
-        className="stats origin-stats"
-        aria-label="Achievements"
-        role="group"
-      >
-        <div>
-          <strong>500+</strong>DSA problems solved
-        </div>
-        <div>
-          <strong>2026</strong>Engineering graduate
-        </div>
-        <div>
-          <strong>’25</strong>Google Student Ambassador
-        </div>
-      </div>
+      <AboutStats />
     </section>
   );
 }

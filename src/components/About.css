@@ -69,6 +69,20 @@
 
 .origin-stats > div + div { border-inline-start: 1px solid var(--line); }
 
+.origin-stat-value {
+  display: inline-grid;
+  justify-self: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.origin-stat-value > span {
+  grid-area: 1 / 1;
+  text-align: end;
+}
+
+/* Reserve the final width and expose a steady value to assistive technology. */
+.origin-stat-final { opacity: 0; }
+
 @media (max-width: 680px) {
   .chapter.origin-story { grid-template-columns: minmax(0, 1fr); }
   .origin-figure { justify-self: center; }
