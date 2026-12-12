@@ -1,0 +1,92 @@
+:root {
+  color-scheme: light;
+  --theme-duration: 900ms;
+  --theme-easing: cubic-bezier(.55, .08, .2, 1);
+  --portfolio-background: #faf7f2;
+  --portfolio-surface: #ffffff;
+  --portfolio-accent: #c4510b;
+  --portfolio-text: #171717;
+  --portfolio-muted: #626262;
+  --portfolio-border: #ded8d0;
+  --control-border: #8a7e73;
+
+  --paper: var(--portfolio-background);
+  --surface: var(--portfolio-surface);
+  --ink: var(--portfolio-text);
+  --muted: var(--portfolio-muted);
+  --line: var(--portfolio-border);
+  --accent: #ad470b;
+  --action: var(--portfolio-accent);
+  --action-hover: #a74409;
+  --action-ink: #fff;
+
+  --font-heading: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: Inter, system-ui, sans-serif;
+  --font-label: 'JetBrains Mono', ui-monospace, monospace;
+  --intro-max-width: 1200px;
+  --mono: 'DM Mono', ui-monospace, monospace;
+  font-family: Manrope, system-ui, sans-serif;
+  background: var(--paper);
+}
+
+:root.dark {
+  color-scheme: dark;
+  --portfolio-background: #151515;
+  --portfolio-surface: #1c1c1c;
+  --portfolio-accent: #ff7a18;
+  --portfolio-text: #f5f5f5;
+  --portfolio-muted: #a1a1aa;
+  --portfolio-border: #292929;
+  --control-border: #646464;
+  --accent: var(--portfolio-accent);
+  --action-hover: #ff9446;
+  --action-ink: var(--portfolio-background);
+}
+
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--portfolio-accent);
+  transition: border-color .2s ease, background-color .2s ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--portfolio-accent);
+  background: color-mix(in srgb, var(--portfolio-accent) 8%, var(--paper));
+}
+
+.theme-toggle-icon { display: block; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-toggle[data-switched] .theme-toggle-icon { animation: theme-icon-turn .55s cubic-bezier(.2, .7, .25, 1) both; }
+
+  @keyframes theme-icon-turn {
+    from { transform: rotate(-75deg) scale(.6); }
+    to { transform: rotate(0) scale(1); }
+  }
+
+  :root[data-theme-reveal] * { transition-duration: 0s !important; }
+  :root[data-theme-reveal]::view-transition { pointer-events: none; }
+  :root[data-theme-reveal]::view-transition-group(root),
+  :root[data-theme-reveal]::view-transition-old(root),
+  :root[data-theme-reveal]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  :root[data-theme-reveal]::view-transition-new(root) {
+    animation: theme-reveal var(--theme-duration) var(--theme-easing) both;
+  }
+
+  @keyframes theme-reveal {
+    from { clip-path: circle(0 at var(--reveal-x) var(--reveal-y)); }
+    to { clip-path: circle(var(--reveal-radius) at var(--reveal-x) var(--reveal-y)); }
+  }
+}

@@ -1,175 +1,141 @@
-import React, { useState } from 'react';
-import { Github, Send } from 'lucide-react';  // Import the Send icon
-import { cn } from '@/lib/utils';     // Assuming you use this for conditional classNames
-import { Mail, Phone, MapPin, Linkedin, Twitter, Instagram, Twitch } from 'lucide-react';
-import { toast } from 'react-hot-toast';
-import emailjs from '@emailjs/browser';
+import { createElement, useEffect, useRef, useState } from 'react'
+import { ArrowUpRight, Check, Copy } from 'lucide-react'
+import { FaLinkedinIn } from 'react-icons/fa'
+import { SiGithub, SiLeetcode, SiX } from 'react-icons/si'
+import './Contact.css'
 
+const email = 'mohandinkar75@gmail.com'
+const emailLink = `mailto:${email}`
+const gmailComposeUrl = `https://mail.google.com/mail/?${new URLSearchParams({
+  view: 'cm',
+  fs: '1',
+  to: email,
+  su: "Let's Connect!",
+  body: 'Hi Mohan,\n\nI came across your portfolio and would love to connect with you.',
+})}`
+const profiles = [
+  { name: 'GitHub', url: 'https://github.com/Mohandinkar', icon: SiGithub },
+  { name: 'LinkedIn', url: 'https://www.linkedin.com/in/mohan-dinkar-1639b1272', icon: FaLinkedinIn },
+  { name: 'LeetCode', url: 'https://leetcode.com/u/Mohan_Dinkar/', icon: SiLeetcode },
+  { name: 'X / Twitter', url: 'https://x.com/Mohan_2502', icon: SiX },
+]
 
-const Contact = () => {
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [message, setMessage] = useState('');
+function CopyEmail() {
+  const [status, setStatus] = useState('')
+  const timeout = useRef(null)
+  const mounted = useRef(false)
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setIsSubmitting(true);
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+      window.clearTimeout(timeout.current)
+    }
+  }, [])
 
-    //email js
-    const service_id = import.meta.env.VITE_SERVICE_ID;
-    const template_id = import.meta.env.VITE_TEMPLATE_ID;
-    const public_key = import.meta.env.VITE_PUBLIC_KEY;
+  async function copy() {
+    let result
+    try {
+      await navigator.clipboard.writeText(email)
+      result = 'Copied!'
+    } catch {
+      result = 'Select the address to copy it.'
+    }
 
-    const template_params = {
-      from_name: name,
-      from_email: email,
-      to_name: 'Mohan',
-      message: message,
-    };
-
-    emailjs.send(service_id, template_id, template_params, public_key)
-    .then(()=>{
-      toast.success('Message sent successfully');
-      console.log('Message sent successfully');
-      setName('');
-      setEmail('');
-      setMessage('');
-      setIsSubmitting(false);
-    })
-    .catch((error)=>{
-      toast.error('Message not sent');
-      console.log('Message not sent');
-      setIsSubmitting(false);
-    });
-
-  };
+    if (!mounted.current) return
+    window.clearTimeout(timeout.current)
+    setStatus(result)
+    timeout.current = window.setTimeout(() => setStatus(''), 2000)
+  }
 
   return (
-    <section id="contact" className="py-24 px-4 relative bg-secondary/30">
-      <div className="container mx-auto max-w-5xl">
-        <h2 className="text-3xl md:text-4xl font-bold mb-4 text-center">
-          Get In <span className="text-primary">Touch</span>
+    <div className="closing-email">
+      <div className="closing-email-line">
+        <a className="closing-email-link" href={emailLink}>{email}</a>
+        <button type="button" className="closing-copy" aria-label="Copy email address" data-copied={status === 'Copied!'} onClick={copy}>
+          <Copy className="closing-copy-default" size={16} aria-hidden="true" />
+          <Check className="closing-copy-done" size={16} aria-hidden="true" />
+        </button>
+      </div>
+      <p className="closing-copy-status" role="status">{status}</p>
+    </div>
+  )
+}
+
+function SocialLinks() {
+  return (
+    <nav className="closing-socials" aria-label="Social profiles" data-closing-reveal>
+      <ul>
+        {profiles.map(({ name, url, icon }, index) => (
+          <li key={name} style={{ '--social-delay': `${index * 55}ms` }}>
+            <a href={url} target="_blank" rel="noopener noreferrer">
+              {createElement(icon, { className: 'closing-social-icon', 'aria-hidden': true })}
+              <span>{name}</span>
+              <ArrowUpRight className="closing-social-arrow" size={15} aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+export default function Contact() {
+  const section = useRef(null)
+
+  useEffect(() => {
+    const element = section.current
+    if (!window.IntersectionObserver || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue
+        target.dataset.visible = ''
+        observer.unobserve(target)
+      }
+    }, { threshold: .12 })
+
+    element.dataset.animate = ''
+    element.querySelectorAll('[data-closing-reveal]').forEach((item) => observer.observe(item))
+    return () => {
+      observer.disconnect()
+      delete element.dataset.animate
+    }
+  }, [])
+
+  return (
+    <section id="contact" className="shell closing-contact" aria-labelledby="contact-title" ref={section}>
+      <div className="closing-intro" data-closing-reveal>
+        <p className="eyebrow">06 / The Next Chapter</p>
+        <h2 id="contact-title" className="closing-title">
+          <span className="closing-line"><span>LET'S</span></span>{' '}
+          <span className="closing-line closing-accent">
+            <span className="closing-word-mask">
+              <span className="closing-word-track">
+                <span>CONNECT.</span>
+                <span className="closing-word-alternate" aria-hidden="true">CREATE.</span>
+              </span>
+            </span>
+          </span>
         </h2>
 
-        <p className="text-center text-muted-foreground mb-12 max-w-2xl mx-auto">
-         Have a question or just want to say hi? Feel free to drop me a message—I’m always happy to connect and collaborate!
-        </p>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-          <div className="bg-card p-8 rounded-lg shadow-xs">
-            <h3 className="text-2xl font-semibold mb-6">Send a Message</h3>
-
-            <form className="space-y-6" onSubmit={handleSubmit}>
-              <div className='text-left'>
-                <label htmlFor="name" className="block text-sm font-medium mb-2">
-                  Your Name
-                </label>
-                <input
-                  type="text"
-                  id="name"
-                  value={name}
-                  onChange= {(e) =>setName(e.target.value)}
-                  required
-                  className="w-full px-4 py-3 rounded-md border border-input bg-background focus:outline-hidden focus:ring-2 focus:ring-primary"
-                  placeholder="abc "
-                />
-              </div>
-
-              <div className='text-left'>
-                <label htmlFor="email" className="block text-sm font-medium mb-2">
-                  Your Email
-                </label>
-                <input
-                  type="email"
-                  id="email"
-                  value={email}
-                  onChange= {(e) =>setEmail(e.target.value)}
-                  required
-                  className="w-full px-4 py-3 rounded-md border border-input bg-background focus:outline-hidden focus:ring-2 focus:ring-primary"
-                  placeholder="abc@gmail.com"
-                />
-              </div>
-
-              <div className='text-left'>
-                <label htmlFor="message" className="block text-sm font-medium mb-2">
-                  Your Message
-                </label>
-                <textarea
-                  id="message"
-                  value={message}
-                  onChange= {(e) =>setMessage(e.target.value)}
-                  required
-                  className="w-full px-4 py-3 rounded-md border border-input bg-background focus:outline-hidden focus:ring-2 focus:ring-primary resize-none"
-                  placeholder="Hello, I'd like to talk about..."
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className={cn(
-                  "cosmic-button w-full flex items-center justify-center gap-2"
-                )}
-              >
-                {isSubmitting ? "Sending..." : "Send Message"}
-                <Send size={16} />
-              </button>
-            </form>
+        <div className="closing-contact-row">
+          <div className="closing-contact-copy">
+            <p>Good conversations lead to great things. Let's build something meaningful together.</p>
+            <CopyEmail />
           </div>
-
-          <div className="space-y-8 ">
-            <h3 className="text-2xl font-semibold mb-6">
-      
-              Contact Information
-            </h3>
-
-            <div className="space-y-6 justify-center">
-              <div className="flex items-center space-x-4">
-                <div className="p-3 rounded-full bg-primary/10">
-                  <Mail className="h-6 w-6 text-primary" />{" "}
-                </div>
-                <div>
-                  <a
-                    href="mailto:mohandinkar75@gmail.com"
-                    className="text-muted-foreground hover:text-primary transition-colors"
-                  >
-                    mohandinkar75@gmail.com
-                  </a>
-                </div>
-              </div>
-            
-              <div className="flex items-center space-x-4">
-                <div className="p-3 rounded-full bg-primary/10">
-                  <MapPin className="h-6 w-6 text-primary" />{" "}
-                </div>
-                <div>
-                  <a className="text-muted-foreground hover:text-primary transition-colors">
-                   Pune, Maharastra, India
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            {/* <div className="">
-              <h4 className="font-medium mb-4"> Connect With Me</h4>
-              <div className="flex space-x-4 justify-center">
-                <a href="https://www.linkedin.com/in/mohan-dinkar-1639b1272/" target="_blank">
-                  <Linkedin className='hover:text-primary transition-colors' />
-                </a>
-                <a href="https://github.com/Mohandinkar" target="_blank">
-                  <Github className='hover:text-primary transition-colors' />
-                </a>
-                <a href="https://x.com/Mohan_2502" target="_blank">
-                  <Twitter className='hover:text-primary transition-colors' />
-                </a>
-              </div>
-            </div> */}
-          </div>
+          <a
+            className="closing-email-cta"
+            href={gmailComposeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Compose an email in Gmail (opens in a new tab)"
+          >
+            <ArrowUpRight aria-hidden="true" strokeWidth={1.7} />
+          </a>
         </div>
       </div>
+      <SocialLinks />
     </section>
-  );
-};
-
-export default Contact;
+  )
+}

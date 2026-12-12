@@ -1,0 +1,92 @@
+.chapter.origin-story {
+  display: grid;
+  grid-template-columns: minmax(0, min(45%, 468px)) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px clamp(28px, 5vw, 64px);
+  margin-block: clamp(32px, 5vw, 64px);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  animation: none;
+}
+
+.origin-figure {
+  width: min(100%, 468px);
+  margin: 0;
+}
+
+.origin-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 20 / 21;
+  object-fit: cover;
+  object-position: center 52%;
+  border-radius: 16px;
+}
+
+.origin-figure figcaption {
+  margin-top: 9px;
+  color: var(--muted);
+  font: 400 .7rem/1.5 var(--font-label);
+  letter-spacing: .07em;
+}
+
+.origin-content { max-width: 560px; }
+.origin-heading h2 em { font-style: italic; }
+.origin-content .origin-closing { margin-top: 16px; }
+
+.stats.origin-stats {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 0;
+  margin: 0;
+  padding-block: 14px;
+  border-block: 1px solid var(--line);
+  text-align: center;
+}
+
+.origin-stats > div {
+  align-content: start;
+  gap: 2px;
+  padding-inline: clamp(6px, 1.5vw, 20px);
+  overflow-wrap: anywhere;
+}
+
+.origin-stats > div + div { border-inline-start: 1px solid var(--line); }
+
+@media (max-width: 680px) {
+  .chapter.origin-story { grid-template-columns: minmax(0, 1fr); }
+  .origin-figure { justify-self: center; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .origin-story[data-reveal='pending'] :is(.origin-figure > *, .origin-content > *, .origin-stats) { opacity: 0; }
+
+  .origin-story[data-reveal='playing'] .origin-figure img {
+    animation: origin-illustration-fade 500ms ease-out both;
+  }
+
+  .origin-story[data-reveal='playing'] :is(.origin-figure figcaption, .origin-content > *, .origin-stats) {
+    animation: origin-content-in 620ms cubic-bezier(.22, .61, .36, 1) var(--origin-delay, 0ms) both;
+  }
+
+  .origin-story .origin-figure figcaption { --origin-delay: 140ms; }
+  .origin-story .origin-heading { --origin-delay: 40ms; }
+  .origin-story .origin-biography { --origin-delay: 90ms; }
+  .origin-story .origin-closing { --origin-delay: 140ms; }
+  .origin-story .origin-stats { --origin-delay: 180ms; }
+
+  @keyframes origin-illustration-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes origin-content-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}

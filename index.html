@@ -1,10 +1,20 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/portLogo.png" />
+    <script>
+      try {
+        if (localStorage.getItem('theme') === 'light') {
+          document.documentElement.classList.remove('dark')
+        }
+      } catch {
+        // Keep the default theme when browser storage is unavailable.
+      }
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mohan | Dev Portfolio</title>
+    <meta name="description" content="Mohan Dinkar, full-stack developer in Pune. Explore selected web projects, skills, and contact information." />
+    <title>Mohan Dinkar · Full-stack Developer</title>
   </head>
   <body>
     <div id="root"></div>

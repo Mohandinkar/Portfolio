@@ -1,144 +1,266 @@
-import React from "react";
-import { ExternalLink, Github, ArrowRight } from "lucide-react";
-import project1 from '../assets/project/project1.png';
-import project2 from '../assets/project/project2.png';
-import project3 from '../assets/project/project3.png';
-import project4 from '../assets/project/project4.png';
-import project5 from '../assets/project/project5.png';
+import { useEffect, useRef, useState } from 'react'
+import { ArrowUpRight, Github, X } from 'lucide-react'
+import { experience, projects } from '../data/work'
+import SpotlightHeading from './SpotlightHeading'
+import './Work.css'
 
-const Projects = [
-  {
-    id: 1,
-    title: "PrepVerse-AI-Powered Mock Interview Platform",
-    description:
-      "PrepVerse is an AI-powered mock interview platform designed to help job seekers practice and improve their interview skills. It offers a variety of interview questions, real-time feedback, and performance analytics to enhance the preparation process.",
-    image: project1,
-    tags: ["Next.js", "Tailwind CSS", "Firebase"],
-    live: "https://prep-verse-jade.vercel.app/",
-    github: "https://github.com/Mohandinkar/PrepVerse",
-  },
-  {
-    id: 2,
-    title: "PolyTalk – Real-Time Language Exchange Platform",
-    description:
-      "PolyTalk is a real-time language exchange platform that connects users worldwide to practice languages through instant messaging and video calls.",
-    image: project5,
-    tags: [  "React",
-  "Node.js",
-  "Express",
-  "MongoDB",
-  "Stream Chat",
-  "Stream Video",
-  "Zustand",
-  "React Query"],
-    live: "https://polytalk-p8mt.onrender.com",
-    github: "https://github.com/Mohandinkar/PolyTalk",
-  },
-  {
-    id: 3,
-    title: "URL Shortener",
-    description:
-      "A lightweight URL shortener that lets users convert long URLs into short, shareable links. It includes analytics to track link usage and helps in managing and organizing URLs efficiently.",
-    image: project2,
-    tags: ["Node.js", "Express", "MongoDB", "Bootstrap"],
-    live: "https://url-ixun.onrender.com/",
-    github: "https://github.com/Mohandinkar/URL-Shortner",
-  },
-  {
-    id: 4,
-    title: "Simon Game",
-    description:
-      "A fun web-based game where you test and improve your memory by repeating color and sound patterns.",
-    image: project3,
-    tags: ["JavaScript", "HTML", "CSS"],
-    live: "https://mohandinkar.github.io/Simon_game/",
-    github: "https://github.com/Mohandinkar/Simon_game",
-  },
-  {
-    id: 5,
-    title: "Discord Chat Bot",
-    description:
-      "A chatbot built for Discord servers that interacts with users, answers queries, and integrates with APIs to enhance server engagement. It supports commands and provides real-time responses.",
-    image: project4,
-    tags: ["Node.js", "Discord.js", "Gemini API"],
-    live: "",
-    github: "https://github.com/Mohandinkar/Discord-Bot",
-  },
-];
+const previewDuration = 380
+const compactLayout = '(max-width: 760px)'
+const number = (index) => String(index + 1).padStart(2, '0')
 
-const Project = () => {
+function TechnologyList({ tags }) {
   return (
-    <section id="projects" className="py-24 px-4 relative">
-      <div className="container mx-auto max-w-5xl">
-        <h2 className="text-3xl md:text-4xl font-bold mb-4 text-center">
-          Featured <span className="text-primary">Projects</span>
-        </h2>
+    <ul className="work-tags" aria-label="Technologies">
+      {tags.map((tag) => <li key={tag}>{tag}</li>)}
+    </ul>
+  )
+}
 
-        <p className="text-center text-muted-foreground mb-12 max-w-2xl mx-auto">
-          Here are some of the projects I've worked on. Each project was carefully crafted to showcase my skills and expertise.
-        </p>
+function WorkSubheading({ id, children, count }) {
+  return (
+    <div className="work-subheading">
+      <h3 id={id}>{children}</h3>
+      {count && <span>{count}</span>}
+    </div>
+  )
+}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {Projects.map((project) => (
-            <div key={project.id} className="group bg-card rounded-lg overflow-hidden shadow-xs card-hover flex flex-col h-full">
-              
-              {/* Image Section */}
-              <div className="h-48 sm:h-56 md:h-65 overflow-hidden">
-                <img
-                  src={project.image}
-                  alt={project.title}
-                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
-                />
-              </div>
-
-              {/* Content Section */}
-              <div className="p-6 flex flex-col justify-between flex-grow">
-                <div>
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    {project.tags.map((tag, index) => (
-                      <span key={index} className="px-2 py-1 text-xs font-medium border rounded-full bg-secondary text-secondary-foreground">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                  <h3 className="text-xl font-semibold mb-1">{project.title}</h3>
-                  <p className="text-muted-foreground text-sm mb-4">{project.description}</p>
-                </div>
-
-                {/* Icons at Bottom Left */}
-                <div className="flex justify-start space-x-3">
-                  <a
-                    href={project.live}
-                    target="_blank"
-                    className="text-foreground/80 hover:text-primary transition-colors duration-300"
-                  >
-                    <ExternalLink size={20} />
-                  </a>
-                  <a
-                    href={project.github}
-                    target="_blank"
-                    className="text-foreground/80 hover:text-primary transition-colors duration-300"
-                  >
-                    <Github size={20} />
-                  </a>
-                </div>
-              </div>
-            </div>
-          ))}
+function ExperienceBlock() {
+  return (
+    <section className="work-experience" aria-labelledby="work-experience-title">
+      <WorkSubheading id="work-experience-title">01 / Experience</WorkSubheading>
+      <article className="work-experience-entry" data-work-reveal>
+        <span className="work-experience-number" aria-hidden="true">01.</span>
+        <div>
+          <h4>{experience.company}</h4>
+          <p className="work-role">{experience.role}</p>
+          <p className="work-meta">{experience.duration} <span aria-hidden="true">·</span> {experience.location}</p>
+          <ul className="work-responsibilities">
+            {experience.responsibilities.map((responsibility) => <li key={responsibility}>{responsibility}</li>)}
+          </ul>
+          <TechnologyList tags={experience.tags} />
         </div>
+      </article>
+    </section>
+  )
+}
 
-        <div className="text-center mt-12">
-          <a
-            className="cosmic-button w-fit flex items-center mx-auto gap-2"
-            target="_blank"
-            href="https://github.com/Mohandinkar"
-          >
-            Check My Github <ArrowRight size={16} />
+function ProjectIndexItem({ project, index, active, select, open }) {
+  return (
+    <li
+      className="work-index-row"
+      data-active={active}
+      data-work-reveal
+      style={{ '--work-delay': `${index * 45}ms` }}
+      onFocus={() => select(index)}
+      onPointerEnter={(event) => {
+        if (event.pointerType === 'mouse') select(index)
+      }}
+    >
+      <button
+        type="button"
+        className="work-project-select"
+        aria-pressed={active}
+        onClick={(event) => {
+          select(index)
+          if (!window.matchMedia(compactLayout).matches) open(project, event.currentTarget)
+        }}
+      >
+        <span className="work-project-number" aria-hidden="true">{number(index)}.</span>
+        <span className="work-project-text">
+          <span className="work-project-title">{project.title}</span>
+          <span className="work-project-category">{project.category}</span>
+        </span>
+      </button>
+      <button
+        type="button"
+        className="work-project-details"
+        aria-label={`Open details for ${project.title}`}
+        aria-haspopup="dialog"
+        onClick={(event) => open(project, event.currentTarget)}
+      >
+        <span>Details</span><ArrowUpRight aria-hidden="true" size={19} />
+      </button>
+    </li>
+  )
+}
+
+function ProjectIndex({ active, select, open }) {
+  return (
+    <ol className="work-index">
+      {projects.map((project, index) => (
+        <ProjectIndexItem key={project.id} project={project} index={index} active={active === index} select={select} open={open} />
+      ))}
+    </ol>
+  )
+}
+
+function ProjectPreview({ active }) {
+  const [{ current, previous }, setPreview] = useState({ current: 0, previous: null })
+  const images = useRef([])
+  const nextAvailable = useRef(0)
+
+  useEffect(() => {
+    if (active === current) return
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let cancelled = false
+    let timeout
+    const image = images.current[active]
+
+    image.decode().then(() => {
+      if (cancelled) return
+      const delay = motion.matches ? 0 : Math.max(0, nextAvailable.current - performance.now())
+      timeout = window.setTimeout(() => {
+        nextAvailable.current = motion.matches ? 0 : performance.now() + previewDuration
+        setPreview({ current: active, previous: current })
+      }, delay)
+    }, () => {
+      // Retain the last rendered preview if the requested screenshot cannot decode.
+    })
+
+    return () => {
+      cancelled = true
+      window.clearTimeout(timeout)
+    }
+  }, [active, current])
+
+  return (
+    <div className="work-preview" data-work-reveal style={{ '--work-preview-duration': `${previewDuration}ms` }}>
+      <div className="work-preview-frame">
+        {projects.map((project, index) => (
+          <img
+            key={project.id}
+            ref={(image) => { images.current[index] = image }}
+            src={project.image}
+            alt={`${project.title} screenshot`}
+            aria-hidden={index !== current}
+            data-preview-layer={index === current ? (previous === null ? 'initial' : 'current') : index === previous ? 'previous' : 'hidden'}
+            loading="lazy"
+            decoding="async"
+          />
+        ))}
+      </div>
+      <div className="work-preview-copy" aria-live="polite">
+        {projects.map((project, index) => (
+          <div key={project.id} className="work-preview-description" data-preview-current={index === current} aria-hidden={index !== current}>
+            <p className="work-preview-label">Project {number(index)}</p>
+            <h4>{project.title}</h4>
+            <p>{project.description}</p>
+            <TechnologyList tags={project.tags} />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function ProjectDetailsModal({ project, trigger, dismiss }) {
+  const dialog = useRef(null)
+  const closeButton = useRef(null)
+
+  useEffect(() => {
+    const element = dialog.current
+    if (!element.open) element.showModal()
+    closeButton.current.focus({ preventScroll: true })
+  }, [])
+
+  function handleClose() {
+    dismiss()
+    trigger.focus({ preventScroll: true })
+  }
+
+  return (
+    <dialog
+      className="work-dialog"
+      ref={dialog}
+      aria-labelledby="work-dialog-title"
+      onClose={handleClose}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) dialog.current.close()
+      }}
+    >
+      <div className="work-dialog-content">
+        <header className="work-dialog-heading">
+          <h2 id="work-dialog-title">{project.title}</h2>
+          <button ref={closeButton} type="button" aria-label="Close project details" onClick={() => dialog.current.close()}>
+            <X size={21} aria-hidden="true" />
+          </button>
+        </header>
+        <img className="work-dialog-screenshot" src={project.image} alt={`${project.title} screenshot`} />
+        <p className="work-dialog-description">{project.description}</p>
+        <TechnologyList tags={project.tags} />
+        <div className="work-dialog-links">
+          <a className="button button-small" href={project.github} target="_blank" rel="noreferrer">
+            <Github size={16} aria-hidden="true" /> GitHub repository
           </a>
+          {project.live && (
+            <a className="button button-small button-primary" href={project.live} target="_blank" rel="noreferrer">
+              Live demo <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          )}
         </div>
       </div>
-    </section>
-  );
-};
+    </dialog>
+  )
+}
 
-export default Project;
+export default function WorkSection() {
+  const section = useRef(null)
+  const [active, setActive] = useState(0)
+  const [details, setDetails] = useState(null)
+
+  useEffect(() => {
+    const element = section.current
+    if (!window.IntersectionObserver || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        entry.target.dataset.visible = ''
+        observer.unobserve(entry.target)
+      }
+    }, { threshold: .1 })
+    element.dataset.animate = ''
+    element.querySelectorAll('[data-work-reveal]').forEach((child) => observer.observe(child))
+    return () => {
+      observer.disconnect()
+      delete element.dataset.animate
+    }
+  }, [])
+
+  function open(project, trigger) {
+    setActive(projects.indexOf(project))
+    setDetails({ project, trigger })
+  }
+
+  return (
+    <section id="projects" className="shell chapter editorial-work" aria-labelledby="work-title" ref={section}>
+      <header className="work-heading" data-work-reveal>
+        <p className="eyebrow">04 / Selected Work</p>
+        <SpotlightHeading className="section-title" id="work-title">Ideas turned into reality<span>.</span></SpotlightHeading>
+        <p>A collection of experiences, experiments and things I've built.</p>
+      </header>
+
+      <ExperienceBlock />
+
+      <section className="work-personal" aria-labelledby="work-personal-title">
+        <WorkSubheading id="work-personal-title" count={`${String(projects.length).padStart(2, '0')} Projects`}>
+          02 / Personal Projects
+        </WorkSubheading>
+        <div className="work-showcase">
+          <ProjectIndex active={active} select={setActive} open={open} />
+          <ProjectPreview active={active} />
+        </div>
+      </section>
+
+      <footer className="work-footer">
+        <span>Designed. Developed. Deployed.</span>
+        <a className="text-link" href="https://github.com/Mohandinkar" target="_blank" rel="noreferrer">
+          View GitHub <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
+      </footer>
+
+      {details && <ProjectDetailsModal project={details.project} trigger={details.trigger} dismiss={() => setDetails(null)} />}
+    </section>
+  )
+}

@@ -1,129 +1,113 @@
-import htmlLogo from '../assets/skills/html.png';
-import cssLogo from '../assets/skills/css.png';
-import reactjsLogo from '../assets/skills/reactjs.png';
-import nextjsLogo from '../assets/skills/nextjs1.png';
-import mysqlLogo from '../assets/skills/mysql.png';
-import mongodbLogo from '../assets/skills/mongodb.png';
-import tailwindcssLogo from '../assets/skills/tailwindcss.png';
-import nodejsLogo from '../assets/skills/nodejs.png';
-import expressjsLogo from '../assets/skills/express.png';
-import pythonLogo from '../assets/skills/python.png';
-import cppLogo from '../assets/skills/cpp.png';
-import cLogo from '../assets/skills/c.png';
-import gitLogo from '../assets/skills/git.png';
-import githubLogo from '../assets/skills/github.png';
-import postmanLogo from '../assets/skills/postman.png';
-import javascriptLogo from '../assets/skills/javascript.png';
-import materialuiLogo from '../assets/skills/materialui.png';
-import bootstrapLogo from '../assets/skills/bootstrap.png';
-import vscodeLogo from '../assets/skills/vscode.png'
-import vercelLogo from '../assets/skills/vercel.png'
-import firebaseLogo from '../assets/skills/firebase.png'
-import netlifyLogo from '../assets/skills/netlify.png'
-import mcLogo from '../assets/skills/mc.png'
-import Tilt from 'react-parallax-tilt';
+import { createElement, useEffect, useRef } from 'react'
+import { Route } from 'lucide-react'
+import {
+  SiCplusplus, SiExpress, SiFirebase, SiGit, SiGithub, SiJavascript, SiJsonwebtokens,
+  SiMongodb, SiMysql, SiNextdotjs, SiNodedotjs, SiPostman, SiReact, SiRender,
+  SiTailwindcss, SiTypescript, SiVercel,
+} from 'react-icons/si'
+import SpotlightHeading from './SpotlightHeading'
+import './Skills.css'
 
-
-const SkillINfo = [
-   {
+const categories = [
+  {
     title: 'Frontend',
     skills: [
-      { name: 'HTML', logo: htmlLogo },
-      { name: 'CSS', logo: cssLogo },
-    
-      { name: 'JavaScript', logo: javascriptLogo },
-      { name: 'React JS', logo: reactjsLogo },
-
-
-      { name: 'Next JS', logo: nextjsLogo },
-      { name: 'Tailwind CSS', logo: tailwindcssLogo },
-
-      { name: 'Material UI', logo: materialuiLogo },
-      { name: 'Bootstrap', logo: bootstrapLogo },
+      ['JavaScript', SiJavascript, '#896900', '#f7df1e'],
+      ['TypeScript', SiTypescript, '#3178c6', '#60a5ef'],
+      ['React.js', SiReact, '#087ea4', '#61dafb'],
+      ['Next.js', SiNextdotjs],
+      ['Tailwind CSS', SiTailwindcss, '#087f98', '#38bdf8'],
     ],
   },
   {
-    title: 'Backend',
+    title: 'Backend & Data',
     skills: [
-      
-      { name: 'Node JS', logo: nodejsLogo },
-      { name: 'Express JS', logo: expressjsLogo },
-      { name: 'MySQL', logo: mysqlLogo },
-      { name: 'MongoDB', logo: mongodbLogo },
-      { name: 'Firebase', logo: firebaseLogo },
-      
+      ['Node.js', SiNodedotjs, '#438536', '#8abf69'],
+      ['Express.js', SiExpress],
+      ['MongoDB', SiMongodb, '#128747', '#36ca78'],
+      ['MySQL', SiMysql, '#226986', '#7ab6cb'],
+      ['Firebase', SiFirebase, '#cd580d', '#ffb74d'],
+      ['REST APIs', Route],
+      ['JWT Authentication', SiJsonwebtokens],
     ],
   },
   {
-    title: 'Languages',
+    title: 'Tools & Languages',
     skills: [
-      // { name: 'C', logo: cLogo },
-      { name: 'C++', logo: cppLogo },
-
-      { name: 'Python', logo: pythonLogo },
-      
-      { name: 'JavaScript', logo: javascriptLogo },
-
-    ],
-  },
-  {
-    title: 'Tools',
-    skills: [
-      { name: 'Git', logo: gitLogo },
-      { name: 'GitHub', logo: githubLogo },
-      { name: 'VS Code', logo: vscodeLogo },
-      { name: 'Postman', logo: postmanLogo },
-      { name: 'Compass', logo: mcLogo },
-      { name: 'Vercel', logo: vercelLogo },
-      // { name: 'Netlify', logo: netlifyLogo },
-      
+      ['C++', SiCplusplus, '#00599c', '#68a8df'],
+      ['Git', SiGit, '#e44c30', '#ff785e'],
+      ['GitHub', SiGithub],
+      ['Postman', SiPostman, '#d65527', '#ff8151'],
+      ['Vercel', SiVercel],
+      ['Render', SiRender],
     ],
   },
 ]
 
+function SkillChip({ skill: [label, icon, color, darkColor] }) {
+  return (
+    <li className="arsenal-chip">
+      {createElement(icon, {
+        className: 'arsenal-chip-icon',
+        'aria-hidden': true,
+        style: { '--brand-color': color, '--brand-color-dark': darkColor },
+      })}
+      <span>{label}</span>
+    </li>
+  )
+}
 
-const Skills = () => {
-  return <section id="skills" className="py-24 px-4 relative bg-secondary/30">
-    <div className="container mx-auto max-w-5xl">
-        <h1 className="text-3xl md:text-4xl font-bold mb-12 text-center">My 
-            <span className="text-primary"> Skills</span></h1>
+export default function Skills() {
+  const inventory = useRef(null)
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-6"> 
-          {
-            SkillINfo.map((category)=>(
-              <div key={category.title} className="bg-card rounded-lg p-6 shadow-xs card-hover">
-                <h3 className="font-semibold text-2xl pb-3">
-                    {category.title}
-                </h3>
+  useEffect(() => {
+    const list = inventory.current
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    if (motion.matches || !window.IntersectionObserver) return
 
-                     <Tilt
-            key={category.title}
-            tiltMaxAngleX={20}
-            tiltMaxAngleY={20}
-            perspective={1000}
-            scale={1.05}
-            transitionSpeed={1000}
-            gyroscope={true}
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue
+        target.dataset.visible = ''
+        observer.unobserve(target)
+      }
+    }, { threshold: .15 })
+
+    list.dataset.animate = ''
+    list.querySelectorAll('[data-arsenal-row]').forEach((row) => observer.observe(row))
+    return () => {
+      observer.disconnect()
+      delete list.dataset.animate
+    }
+  }, [])
+
+  return (
+    <section id="skills" className="shell chapter arsenal" aria-labelledby="arsenal-title">
+      <header className="arsenal-heading">
+        <p className="eyebrow">03 / My Arsenal</p>
+        <SpotlightHeading id="arsenal-title">Tools of my craft.</SpotlightHeading>
+        <p>Every new skill unlocks another possibility.</p>
+      </header>
+
+      <div className="arsenal-inventory" ref={inventory}>
+        {categories.map(({ title, skills }, index) => (
+          <section
+            className="arsenal-row"
+            key={title}
+            data-arsenal-row
+            style={{ '--arsenal-delay': `${index * 40}ms` }}
+            aria-labelledby={`arsenal-category-${index + 1}`}
           >
-                
-                <div className='grid grid-cols-2 sm:grid-cols-3 gap-3'>
-                  {category.skills.map((skill)=>(
-                    <div key={skill.name} className='flex items-center justify-center space-x-2 bg-transparent border-2 rounded-3xl py-2 px-2'>
-                      <img src={skill.logo} alt={skill.name} className='w-6 h-6 sm:w-8 sm:h-8 ' />
-                      <span className='text-xs sm:text-sm'>{skill.name}</span>
-                    </div>
-                  ))}
-                </div>
-
-                </Tilt>
-              </div>
-            ))
-          }
-          
-         
-        </div>
-    </div>
-  </section>;
-};
-
-export default Skills;
+            <div className="arsenal-category">
+              <span className="arsenal-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+              <h3 id={`arsenal-category-${index + 1}`}>{title}</h3>
+            </div>
+            <ul className="arsenal-chips">
+              {skills.map((skill) => <SkillChip key={skill[0]} skill={skill} />)}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </section>
+  )
+}

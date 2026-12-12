@@ -1,38 +1,42 @@
-import { ArrowBigDown } from 'lucide-react'
+import InteractivePixelPortrait from './InteractivePixelPortrait'
+import RotatingQuote from './RotatingQuote'
+import Typewriter from './Typewriter'
+import { narutoQuotes } from '../data/narutoQuotes'
 
-const HeroSection = () => {
+const heroWords = ['Developer.', 'Learner.', 'Builder.']
+
+export default function HeroSection() {
   return (
-    <section id="hero" 
-    className='relative min-h-screen flex flex-col items-center justify-center px-4'>
-
-      <div className='container max-w-4xl mx-auto text-center z-10'> 
-        <div className='space-y-6'>
-            <h1 className='text-4xl md:text-6xl tracking-tight font-bold'>
-              
-                <span className='opacity-0 animate-fade-in '> Hi, I'm</span>
-                <span className='opacity-0 text-primary animate-fade-in-delay-1'> Mohan</span>
-                <span className='opacity-0 text-gradient ml-2 animate-fade-in-delay-2'> Dinkar</span>
-            </h1>
-            <p className='text-lg md:text-xl text-muted-foreground max-2-2xl mx-auto opacity-0 animate-fade-in-delay-3'>
-              Final-year Computer Engineering student and Full-Stack Developer skilled in MERN stack, passionate about creating impactful web and AI-driven solutions.
-            </p>
-
-            <div className='pt-4 opacity-0 animate-fade-in-delay-4'>
-              <a href='#projects' className='cosmic-button'>
-                View My Work
-              </a>
-            </div>
+    <section className="hero" id="hero" aria-labelledby="hero-title">
+      <div className="intro-container hero-layout">
+        <div className="hero-copy">
+          <p className="hero-label">01 / THE INTRODUCTION</p>
+          <h1 id="hero-title">I'm Mohan Dinkar.</h1>
+          <p className="hero-subheading">
+            <Typewriter words={heroWords} viewportSelector="#hero" />
+          </p>
+          <p className="hero-summary">
+            Computer Engineering graduate passionate about building meaningful digital experiences and solving complex problems.
+          </p>
+          <RotatingQuote quotes={narutoQuotes} />
+          <div className="hero-actions">
+            <a className="button hero-primary" href="#projects">Explore my work ↗</a>
+            <a className="button hero-secondary" href="/resume">Résumé ↓</a>
+          </div>
         </div>
-      </div>
-      
-      <div className='absolute bottom-8 left-1/2 transfrom -translate-x-1/2 flex flex-col items-center animate-bounce'>
-      <a href="#about" className="flex flex-col items-center">
-    <span className='text-sm text-muted-foreground mb-2'>Scroll</span>
-    <ArrowBigDown className='h-5 w-5 text-primary'/>
-    </a>
+
+        <InteractivePixelPortrait
+          images={{ dark: '/illustrations/hero-dark.png', light: '/illustrations/hero-light.png' }}
+          width={1086}
+          height={1448}
+          label="Pixel-art portrait of Mohan Dinkar in front of an orange sunset"
+        />
+
+        <div className="hero-location">
+          <span>BASED IN INDIA 🇮🇳</span>
+          <a href="#about">SCROLL TO EXPLORE ↓</a>
+        </div>
       </div>
     </section>
   )
 }
-
-export default HeroSection

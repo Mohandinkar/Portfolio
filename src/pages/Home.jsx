@@ -1,48 +1,26 @@
-import React from 'react'
-import ThemeToggle from '../components/ThemeToggle'
-import StarBackground from '@/components/StarBackground'
+import Philosophy from '@/components/Philosophy'
 import Navbar from '@/components/Navbar'
 import HeroSection from '@/components/HeroSection'
-import About from '../components/About'
-import Skills from '../components/Skills'
-import Project from '../components/Project'
-import Contact from '../components/Contact'
-import Footer from '../components/Footer'
-import ScrollToTop from '../components/ScrollToTop'
+import Project from '@/components/Project'
+import About from '@/components/About'
+import Skills from '@/components/Skills'
+import Contact from '@/components/Contact'
+import Footer from '@/components/Footer'
 
-
-const Home = () => {
+export default function Home() {
   return (
-    <div className='min-h-screen bg-background text-foreground overflow-x-hidden'>
-
-      {/* theme */}
-      {/* <ThemeToggle /> */}
-
-      {/* background */}
-      <StarBackground />
-
-       {/* Navbar */}
+    <>
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <Navbar />
-
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <HeroSection />
-
         <About />
-
-        <Skills/>
-
+        <Skills />
         <Project />
-
-        <Contact/>
-
-        <Footer/>
-
-        <ScrollToTop />
+        <Philosophy />
+        <Contact />
       </main>
-
-      
-    </div>
+      <Footer />
+    </>
   )
 }
-
-export default Home

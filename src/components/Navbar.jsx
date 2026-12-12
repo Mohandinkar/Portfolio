@@ -1,112 +1,153 @@
-import { cn } from "@/lib/utils";
-import { Menu, X } from "lucide-react";
-import { useEffect, useState } from "react";
-import ThemeToggle from "./ThemeToggle";
+import { ArrowUpRight, Menu, X } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import ThemeToggle from './ThemeToggle'
+import './Navbar.css'
 
-const navItems = [
-  { name: "Home", href: "#hero" },
-  { name: "About", href: "#about" },
-  { name: "Skills", href: "#skills" },
-  { name: "Projects", href: "#projects" },
-  { name: "Contact", href: "#contact" },
-];
+const links = [
+  { href: '#about', label: 'About' },
+  { href: '#skills', label: 'Skills' },
+  { href: '#projects', label: 'Work' },
+  { href: '#arcade', label: 'Arcade' },
+]
 
-const Navbar = () => {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+function useActiveNavigation(header) {
+  const [active, setActive] = useState(null)
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
-    };
+    const sections = links.map(({ href }) => document.getElementById(href.slice(1))).filter(Boolean)
+    let observer
+    let activationY
 
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    function updateActive() {
+      const lastSection = sections.at(-1)
+      const section = lastSection?.getBoundingClientRect().bottom > activationY
+        ? sections.findLast((item) => item.getBoundingClientRect().top <= activationY)
+        : null
+      setActive(section ? `#${section.id}` : null)
+    }
+
+    function observeSections() {
+      observer?.disconnect()
+      activationY = Math.max(1, Math.min(window.innerHeight, header.current.offsetHeight + 40))
+      updateActive()
+
+      if ('IntersectionObserver' in window) {
+        const bottom = window.innerHeight - activationY
+        observer = new IntersectionObserver(updateActive, {
+          rootMargin: `-${activationY}px 0px -${bottom}px 0px`,
+        })
+        sections.forEach((section) => observer.observe(section))
+      }
+    }
+
+    observeSections()
+    window.addEventListener('resize', observeSections)
+    if (!observer) window.addEventListener('scroll', updateActive, { passive: true })
+
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener('resize', observeSections)
+      window.removeEventListener('scroll', updateActive)
+    }
+  }, [header])
+
+  return active
+}
+
+function useIndicatorPosition(nav, selected) {
+  const previous = useRef(null)
+
+  useLayoutEffect(() => {
+    const container = nav.current
+    container.toggleAttribute('data-morph', Boolean(previous.current && selected))
+    previous.current = selected
+    const link = [...container.querySelectorAll('a')].find((item) => item.hash === selected)
+    if (!link) return
+
+    function measure() {
+      if (!link.offsetWidth) return
+      container.style.setProperty('--indicator-x', `${link.offsetLeft}px`)
+      container.style.setProperty('--indicator-width', `${link.offsetWidth}px`)
+    }
+
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(container)
+    container.querySelectorAll('a').forEach((item) => observer.observe(item))
+    return () => observer.disconnect()
+  }, [nav, selected])
+}
+
+export default function Navbar() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [hovered, setHovered] = useState(null)
+  const header = useRef(null)
+  const nav = useRef(null)
+  const menuButton = useRef(null)
+  const firstLink = useRef(null)
+  const active = useActiveNavigation(header)
+  const selected = hovered ?? active
+  useIndicatorPosition(nav, selected)
 
   useEffect(() => {
-  if (isMenuOpen) {
-    document.body.style.overflow = "hidden"; // lock scroll
-  } else {
-    document.body.style.overflow = "auto";   // unlock scroll
+    if (menuOpen) firstLink.current?.focus()
+  }, [menuOpen])
+
+  function handleEscape(event) {
+    if (event.key === 'Escape' && menuOpen) {
+      setMenuOpen(false)
+      menuButton.current.focus()
+    }
   }
-}, [isMenuOpen]);
-
-
-  // Open menu and reset scroll
-  const handleMenuOpen = () => {
-    window.scrollTo(0, 0); // ensure menu starts at top
-    setIsMenuOpen(true);
-  };
 
   return (
-    <nav
-      className={cn(
-        "fixed w-full h-17 z-40 transition-all ",
-        isScrolled && !isMenuOpen ? "py-5 bg-background/20 backdrop-blur-md shadow-xs" : "py-5"
-      )}
-    >
-      <div className="container flex items-center justify-between">
-        <a
-          className="text-xl font-bold text-primary flex items-center"
-          href="#hero"
-        >
-          <span className="relative z-10">
-            <span className="text-glow text-foreground"> Mohan's </span>{" "}
-            Portfolio
-          </span>
+    <header className="intro-header" ref={header} onKeyDown={handleEscape}>
+      <div className="intro-container header-inner">
+        <a className="wordmark" href="#hero" aria-label="Mohan Dinkar" onClick={() => setMenuOpen(false)}>
+          MD.
         </a>
-
-        {/* desktop nav */}
-        <div className="hidden md:flex space-x-8">
-          {navItems.map((item, key) => (
+        <nav
+          id="site-nav"
+          className={menuOpen ? 'site-nav is-open' : 'site-nav'}
+          aria-label="Main navigation"
+          ref={nav}
+          onPointerLeave={() => setHovered(null)}
+        >
+          <span className="nav-indicator" data-visible={Boolean(selected)} aria-hidden="true" />
+          {links.map(({ href, label }, index) => (
             <a
-              key={key}
-              href={item.href}
-              className="text-foreground/80 hover:text-primary transition-colors duration-300"
+              key={href}
+              href={href}
+              ref={index === 0 ? firstLink : null}
+              aria-current={active === href ? 'location' : undefined}
+              data-highlighted={selected === href}
+              onPointerEnter={(event) => {
+                if (event.pointerType === 'mouse') setHovered(href)
+              }}
+              onClick={() => setMenuOpen(false)}
             >
-              {item.name}
+              {label}
             </a>
           ))}
-        </div>
-
-        {/* mobile nav */}
-
-        <button
-         onClick={() => setIsMenuOpen(!isMenuOpen)}
-          className="md:hidden p-2 text-foreground z-50"
-          aria-label={isMenuOpen ? "Close Menu" : "Open Menu"}
-        >
-          {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
-
-        <div
-          className={cn(
-            "fixed inset-0 w-full h-full bg-background/30 backdrop-blur-lg z-40 flex flex-col pt-25 ",
-            "transition-all duration-500 ease-in-out md:hidden",
-            isMenuOpen
-              ? "opacity-100 translate-y-0 pointer-events-auto"
-              : "opacity-0 -translate-y-full pointer-events-none"
-          )}
-        >
-          <div className="flex flex-col space-y-8 text-xl">
-            {navItems.map((item, key) => (
-              <a
-                key={key}
-                href={item.href}
-                className="text-foreground/80 hover:text-primary transition-colors duration-300"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                {item.name}
-              </a>
-            ))}
-          </div>
+        </nav>
+        <div className="header-actions">
+          <a className="button header-contact" href="#contact" onClick={() => setMenuOpen(false)}>
+            Let’s talk <ArrowUpRight size={15} aria-hidden="true" />
+          </a>
+          <ThemeToggle />
+          <button
+            className="icon-button menu-button"
+            type="button"
+            ref={menuButton}
+            aria-controls="site-nav"
+            aria-expanded={menuOpen}
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            {menuOpen ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}
+          </button>
         </div>
       </div>
-     {!isMenuOpen && <ThemeToggle />}
-    </nav>
-  );
-};
-
-
-export default Navbar;
+    </header>
+  )
+}

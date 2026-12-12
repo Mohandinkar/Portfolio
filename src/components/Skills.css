@@ -1,0 +1,96 @@
+.chapter.arsenal {
+  padding: 0;
+  margin-block: clamp(40px, 6vw, 76px);
+  background: transparent;
+  border-radius: 0;
+  animation: none;
+}
+
+.arsenal-heading { margin-bottom: clamp(22px, 4vw, 34px); }
+
+.arsenal-row {
+  display: grid;
+  grid-template-columns: clamp(205px, 26%, 260px) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px clamp(18px, 3vw, 36px);
+  padding: 17px 0;
+  border-top: 1px solid var(--line);
+}
+
+.arsenal-category {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.arsenal-category h3 {
+  font: 700 1rem/1.4 var(--font-heading);
+  color: var(--ink);
+}
+
+.arsenal-number {
+  color: var(--accent);
+  font: 500 .7rem/1.4 var(--font-label);
+}
+
+.arsenal-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arsenal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 35px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: .82rem;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  transition: transform 160ms ease, border-color 160ms ease;
+}
+
+.arsenal-chip-icon {
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  color: var(--brand-color, var(--ink));
+}
+
+.dark .arsenal-chip-icon { color: var(--brand-color-dark, var(--brand-color, var(--ink))); }
+
+@media (hover: hover) {
+  .arsenal-chip:hover { border-color: var(--portfolio-accent); }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .arsenal-chip:hover { transform: translateY(-2px); }
+}
+
+@media (max-width: 900px) {
+  .arsenal-row { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .arsenal-inventory[data-animate] .arsenal-row:not([data-visible]) { opacity: 0; }
+  .arsenal-inventory[data-animate] .arsenal-row[data-visible] {
+    animation: arsenal-reveal 360ms ease-out var(--arsenal-delay) both;
+  }
+
+  @keyframes arsenal-reveal {
+    from { opacity: 0; transform: translateY(7px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
