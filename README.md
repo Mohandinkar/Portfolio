@@ -1,16 +1,4 @@
-# Mohan Dinkar · Developer Portfolio
-
-[Visit the live portfolio](https://mohan-05.is-a.dev/)
-
-## Portfolio Launch Film
-
-A 38-second tour of my projects, developer journey, and the portfolio’s interactive details.
-
-https://github.com/user-attachments/assets/009d24da-3299-47c5-9d6e-9b71c0cece9e
-
-[Download the full-quality MP4 (1080p, 60 FPS)](https://github.com/Mohandinkar/Portfolio/releases/download/portfolio-launch-film/Mohan-Dinkar-Portfolio-Launch.mp4)
-
-## React + Vite
+# React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
