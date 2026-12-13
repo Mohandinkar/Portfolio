@@ -17,7 +17,7 @@ const profiles = [
   { name: 'GitHub', url: 'https://github.com/Mohandinkar', icon: SiGithub },
   { name: 'LinkedIn', url: 'https://www.linkedin.com/in/mohan-dinkar-1639b1272', icon: FaLinkedinIn },
   { name: 'LeetCode', url: 'https://leetcode.com/u/Mohan_Dinkar/', icon: SiLeetcode },
-  { name: 'X / Twitter', url: 'https://x.com/Mohan_2502', icon: SiX },
+  { name: 'X / Twitter', url: 'https://x.com/jst_mohan', icon: SiX },
 ]
 
 function CopyEmail() {
